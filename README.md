@@ -1,4 +1,4 @@
-# STAG-200 Link
+﻿# STAG-200 Link
 
 Android-приложение для мониторинга ГБО **STAG-200 GoFast** (производитель AC S.A.).
 
@@ -93,4 +93,4 @@ Samsung S26 + Ford Focus 2011 (2.0 DURATEC-HE) + STAG-200 GoFast:
 
 ---
 
-**Автор:** Дмитрий Вулов · [dmitriyvulov@gmail.com](mailto:dmitriyvulov@gmail.com)
+**Автор:** Дмитрий Андямов · [dmitriyvulov@gmail.com](mailto:dmitriyvulov@gmail.com)
