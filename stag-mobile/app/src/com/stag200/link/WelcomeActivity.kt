@@ -235,6 +235,12 @@ class WelcomeActivity : ComponentActivity() {
             conn.readTimeout = 20000
             conn.setRequestProperty("Content-Type", "application/json")
             conn.setRequestProperty("Accept", "application/json")
+            // Web3Forms блокирует запросы без браузерного User-Agent
+            conn.setRequestProperty(
+                "User-Agent",
+                "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 " +
+                        "(KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+            )
 
             val json = JSONObject().apply {
                 put("access_key", WEB3FORMS_KEY)
@@ -263,6 +269,6 @@ class WelcomeActivity : ComponentActivity() {
          * Ключ Web3Forms (бесплатный, привязан к dmitriyvulov@gmail.com).
          * Получить: https://web3forms.com/ → ввести почту → ключ придёт на неё.
          */
-        private const val WEB3FORMS_KEY = "ВАШ-КЛЮЧ-WEB3FORMS"
+        private const val WEB3FORMS_KEY = "6091fc7b-9eac-4c00-8b3b-8ed7cc87d827"
     }
 }
