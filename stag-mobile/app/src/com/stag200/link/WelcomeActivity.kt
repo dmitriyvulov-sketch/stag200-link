@@ -59,10 +59,17 @@ class WelcomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lang = prefs.getString("lang", null) ?: ""
+        val country = prefs.getString("country", null)
         when {
             lang.isEmpty() -> showLanguage()
-            prefs.getString("country", null) == null -> showCountry()
-            else -> goMain()
+            country == null -> showCountry()
+            else -> {
+                // если уведомление так и не ушло — пробуем ещё раз в фоне
+                if (!prefs.getBoolean("mail_ok", false)) {
+                    Thread { sendMail(country) }.start()
+                }
+                goMain()
+            }
         }
     }
 
@@ -226,7 +233,10 @@ class WelcomeActivity : ComponentActivity() {
 
     /** Отправка уведомления автору через Web3Forms. */
     private fun sendMail(country: String) {
-        if (WEB3FORMS_KEY.startsWith("ВАШ") || WEB3FORMS_KEY.isBlank()) return
+        if (WEB3FORMS_KEY.startsWith("ВАШ") || WEB3FORMS_KEY.isBlank()) {
+            toast(if (lang == "ru") "ключ не задан" else "key not set")
+            return
+        }
         try {
             val conn = URL("https://api.web3forms.com/submit").openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
@@ -256,11 +266,34 @@ class WelcomeActivity : ComponentActivity() {
 
             OutputStreamWriter(conn.outputStream, "UTF-8").use { it.write(json.toString()) }
             val code = conn.responseCode
-            if (code !in 200..299) prefs.edit().putBoolean("mail_failed", true).apply()
-            conn.inputStream?.close()
+            val body = try {
+                conn.inputStream?.bufferedReader()?.readText() ?: ""
+            } catch (_: Exception) {
+                conn.errorStream?.bufferedReader()?.readText() ?: ""
+            }
             conn.disconnect()
-        } catch (_: Exception) {
-            prefs.edit().putBoolean("mail_failed", true).apply()
+
+            val ok = code in 200..299 && body.contains("\"success\":true") ||
+                    body.contains("\"success\": true")
+            prefs.edit().putBoolean("mail_ok", ok).apply()
+            val msg = if (ok) {
+                if (lang == "ru") "✓ уведомление отправлено" else "✓ notification sent"
+            } else {
+                if (lang == "ru") "✗ не отправлено ($code)" else "✗ not sent ($code)"
+            }
+            toast(msg)
+            if (!ok) prefs.edit().putBoolean("mail_failed", true)
+                .putString("mail_err", "code=$code body=${body.take(120)}").apply()
+        } catch (e: Exception) {
+            prefs.edit().putBoolean("mail_failed", true)
+                .putString("mail_err", e.javaClass.simpleName + ": " + (e.message ?: "")).apply()
+            toast(if (lang == "ru") "✗ сеть: ${e.javaClass.simpleName}" else "✗ network: ${e.javaClass.simpleName}")
+        }
+    }
+
+    private fun toast(text: String) {
+        runOnUiThread {
+            android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
