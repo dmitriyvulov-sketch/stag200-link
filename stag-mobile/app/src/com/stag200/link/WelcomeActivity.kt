@@ -24,15 +24,19 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Стартовый экран: выбор страны использования.
- * Отправляет уведомление автору на почту (через formsubmit.co, без SMTP-пароля).
+ * Стартовые экраны:
+ *   1) выбор языка (English / Русский)
+ *   2) приветствие + страна использования
+ * Отправляет уведомление автору на почту (Web3Forms).
  */
 class WelcomeActivity : ComponentActivity() {
 
     private val prefs by lazy { getSharedPreferences("stag", Context.MODE_PRIVATE) }
+
+    private var lang = "en"                 // en | ru
     private lateinit var countryInput: AutoCompleteTextView
 
-    private val countries = arrayOf(
+    private val countriesRu = arrayOf(
         "Россия", "Беларусь", "Казахстан", "Украина", "Молдова", "Армения", "Грузия",
         "Узбекистан", "Кыргызстан", "Таджикистан", "Азербайджан", "Литва", "Латвия",
         "Эстония", "Польша", "Германия", "Франция", "Италия", "Испания", "Португалия",
@@ -42,56 +46,123 @@ class WelcomeActivity : ComponentActivity() {
         "Австралия", "Новая Зеландия", "ЮАР", "Другая страна"
     )
 
+    private val countriesEn = arrayOf(
+        "Russia", "Belarus", "Kazakhstan", "Ukraine", "Moldova", "Armenia", "Georgia",
+        "Uzbekistan", "Kyrgyzstan", "Tajikistan", "Azerbaijan", "Lithuania", "Latvia",
+        "Estonia", "Poland", "Germany", "France", "Italy", "Spain", "Portugal",
+        "Czechia", "Slovakia", "Hungary", "Romania", "Bulgaria", "Serbia", "Croatia",
+        "Turkey", "Greece", "Israel", "UAE", "Egypt", "India", "China", "Japan",
+        "Korea", "USA", "Canada", "Mexico", "Brazil", "Argentina", "Chile", "Peru",
+        "Australia", "New Zealand", "South Africa", "Other country"
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // если страна уже выбрана — сразу в приложение
-        if (prefs.getString("country", null) != null) {
-            goMain()
-            return
+        lang = prefs.getString("lang", null) ?: ""
+        when {
+            lang.isEmpty() -> showLanguage()
+            prefs.getString("country", null) == null -> showCountry()
+            else -> goMain()
         }
+    }
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#0B1220"))
-            setPadding(dp(22), dp(40), dp(22), dp(22))
-            gravity = Gravity.CENTER_HORIZONTAL
-        }
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-        // заголовок
+    private fun base(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundColor(Color.parseColor("#0B1220"))
+        setPadding(dp(22), dp(40), dp(22), dp(22))
+        gravity = Gravity.CENTER_HORIZONTAL
+    }
+
+    private fun title(text: String) = TextView(this).apply {
+        this.text = text
+        setTextColor(Color.WHITE)
+        textSize = 28f
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+    }
+
+    private fun subtitle(text: String, top: Int = 6, bottom: Int = 26) = TextView(this).apply {
+        this.text = text
+        setTextColor(Color.parseColor("#9FB0CC"))
+        textSize = 14f
+        gravity = Gravity.CENTER
+        setPadding(0, dp(top), 0, dp(bottom))
+    }
+
+    private fun bigButton(text: String, color: String, onClick: () -> Unit) = Button(this).apply {
+        this.text = text
+        isAllCaps = false
+        textSize = 19f
+        setTextColor(Color.WHITE)
+        setBackgroundColor(Color.parseColor(color))
+        setOnClickListener { onClick() }
+    }
+
+    // ─────────────────────────── шаг 1: язык ───────────────────────────
+
+    private fun showLanguage() {
+        val root = base()
+        root.addView(title("STAG-200 Link"))
+        root.addView(subtitle("Choose your language · Выберите язык", 8, 40))
+
+        root.addView(bigButton("Русский", "#2F6FE4") {
+            prefs.edit().putString("lang", "ru").apply()
+            lang = "ru"
+            showCountry()
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)))
+
+        root.addView(TextView(this).apply { setPadding(0, dp(12), 0, 0) })
+
+        root.addView(bigButton("English", "#1FA855") {
+            prefs.edit().putString("lang", "en").apply()
+            lang = "en"
+            showCountry()
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(60)))
+
+        setContentView(root)
+    }
+
+    // ─────────────────────────── шаг 2: страна ───────────────────────────
+
+    private fun showCountry() {
+        val ru = lang == "ru"
+        val root = base()
+
+        root.addView(title(if (ru) "Добро пожаловать!" else "Welcome!"))
+        root.addView(
+            subtitle(
+                if (ru) "STAG-200 Link — мониторинг ГБО STAG-200 GoFast"
+                else "STAG-200 Link — LPG monitor for STAG-200 GoFast",
+                8, 32
+            )
+        )
+
         root.addView(TextView(this).apply {
-            text = "STAG-200 Link"
-            setTextColor(Color.WHITE)
-            textSize = 28f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-        })
-
-        root.addView(TextView(this).apply {
-            text = "Мониторинг ГБО STAG-200 GoFast"
-            setTextColor(Color.parseColor("#9FB0CC"))
-            textSize = 14f
-            gravity = Gravity.CENTER
-            setPadding(0, dp(6), 0, dp(28))
-        })
-
-        root.addView(TextView(this).apply {
-            text = "В какой стране вы используете приложение?"
+            text = if (ru) "В какой стране вы используете приложение?"
+            else "Which country are you using the app in?"
             setTextColor(Color.WHITE)
             textSize = 16f
             setPadding(0, 0, 0, dp(10))
         })
 
         countryInput = AutoCompleteTextView(this).apply {
-            hint = "Начните вводить: Россия, Казахстан…"
+            hint = if (ru) "Начните вводить: Россия, Казахстан…"
+            else "Start typing: Russia, Germany…"
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#6B7A90"))
             textSize = 16f
             inputType = InputType.TYPE_CLASS_TEXT
             setBackgroundColor(Color.parseColor("#161F2E"))
             setPadding(dp(14), dp(14), dp(14), dp(14))
-            val ad = ArrayAdapter(this@WelcomeActivity, android.R.layout.simple_dropdown_item_1line, countries)
-            setAdapter(ad)
+            setAdapter(
+                ArrayAdapter(
+                    this@WelcomeActivity,
+                    android.R.layout.simple_dropdown_item_1line,
+                    if (ru) countriesRu else countriesEn
+                )
+            )
             threshold = 1
         }
         root.addView(countryInput, LinearLayout.LayoutParams(
@@ -100,28 +171,28 @@ class WelcomeActivity : ComponentActivity() {
         ))
 
         root.addView(TextView(this).apply {
-            text = "Страна нужна, чтобы автор знал географию использования " +
-                    "и учитывал её в настройках (давление газа, пороги скорости)."
+            text = if (ru)
+                "Страна нужна, чтобы автор знал географию использования и учитывал её в настройках " +
+                        "(давление газа, пороги скорости)."
+            else
+                "The country helps the author understand where the app is used and tune the " +
+                        "defaults (gas pressure, speed limits)."
             setTextColor(Color.parseColor("#6B7A90"))
             textSize = 11f
-            setPadding(0, dp(8), 0, dp(24))
+            setPadding(0, dp(8), 0, dp(22))
         })
 
-        val button = Button(this).apply {
-            text = "Продолжить"
-            isAllCaps = false
-            textSize = 18f
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.parseColor("#2F6FE4"))
-            setOnClickListener { onContinue() }
-        }
-        root.addView(button, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(54)
-        ))
+        root.addView(
+            bigButton(if (ru) "Продолжить" else "Continue", "#2F6FE4") { onContinue() },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54))
+        )
 
         root.addView(TextView(this).apply {
-            text = "Данные отправляются один раз: страна, модель устройства и версия " +
-                    "приложения. Больше ничего не собирается."
+            text = if (ru)
+                "Данные отправляются один раз: страна, модель устройства и версия приложения. " +
+                        "Больше ничего не собирается."
+            else
+                "Sent once: country, device model and app version. Nothing else is collected."
             setTextColor(Color.parseColor("#4A5568"))
             textSize = 10f
             gravity = Gravity.CENTER
@@ -131,26 +202,14 @@ class WelcomeActivity : ComponentActivity() {
         setContentView(root)
     }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun appVersion(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
-    } catch (_: Exception) {
-        "?"
-    }
-
     private fun onContinue() {
-        var country = countryInput.text.toString().trim()
+        val country = countryInput.text.toString().trim()
         if (country.isEmpty()) {
-            countryInput.error = "Укажите страну"
+            countryInput.error = if (lang == "ru") "Укажите страну" else "Enter a country"
             return
         }
-        // нормализуем: если ввели свой вариант — оставляем как есть
         prefs.edit().putString("country", country).apply()
-
-        // уведомление автору — в фоне, не блокируем переход
         Thread { sendMail(country) }.start()
-
         goMain()
     }
 
@@ -159,11 +218,17 @@ class WelcomeActivity : ComponentActivity() {
         finish()
     }
 
-    /** Отправка на почту через Web3Forms (ключ бесплатный, привязывается к адресу). */
+    private fun appVersion(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+    } catch (_: Exception) {
+        "?"
+    }
+
+    /** Отправка уведомления автору через Web3Forms. */
     private fun sendMail(country: String) {
+        if (WEB3FORMS_KEY.startsWith("ВАШ") || WEB3FORMS_KEY.isBlank()) return
         try {
-            val url = URL("https://api.web3forms.com/submit")
-            val conn = url.openConnection() as HttpURLConnection
+            val conn = URL("https://api.web3forms.com/submit").openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
             conn.doOutput = true
             conn.connectTimeout = 20000
@@ -173,24 +238,22 @@ class WelcomeActivity : ComponentActivity() {
 
             val json = JSONObject().apply {
                 put("access_key", WEB3FORMS_KEY)
-                put("subject", "STAG-200 Link: новая установка — $country")
+                put("subject", "STAG-200 Link: new install — $country")
                 put("from_name", "STAG-200 Link")
-                put("Страна", country)
+                put("Страна / Country", country)
+                put("Язык / Language", lang)
                 put("Устройство", "${Build.MANUFACTURER} ${Build.MODEL}")
                 put("Android", Build.VERSION.RELEASE ?: "?")
-                put("Версия приложения", appVersion())
+                put("Версия", appVersion())
                 put("Дата", SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.US).format(Date()))
             }
 
             OutputStreamWriter(conn.outputStream, "UTF-8").use { it.write(json.toString()) }
             val code = conn.responseCode
-            if (code !in 200..299) {
-                prefs.edit().putBoolean("mail_failed", true).apply()
-            }
+            if (code !in 200..299) prefs.edit().putBoolean("mail_failed", true).apply()
             conn.inputStream?.close()
             conn.disconnect()
         } catch (_: Exception) {
-            // не мешаем работе: если сети нет — отправим при следующем запуске
             prefs.edit().putBoolean("mail_failed", true).apply()
         }
     }
@@ -199,7 +262,6 @@ class WelcomeActivity : ComponentActivity() {
         /**
          * Ключ Web3Forms (бесплатный, привязан к dmitriyvulov@gmail.com).
          * Получить: https://web3forms.com/ → ввести почту → ключ придёт на неё.
-         * Пока ключ не вставлен — приложение работает, но уведомления не уходят.
          */
         private const val WEB3FORMS_KEY = "ВАШ-КЛЮЧ-WEB3FORMS"
     }
