@@ -1,0 +1,12 @@
+﻿# сборки
+build/
+app/build/
+.gradle/
+.toolchain/
+.idea/
+local.properties
+*.apk
+*.iml
+# системное
+.DS_Store
+Thumbs.db
