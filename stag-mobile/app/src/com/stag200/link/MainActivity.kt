@@ -81,7 +81,7 @@ class MainActivity : Activity(), Link.Callback {
         override fun onReceive(context: Context, intent: Intent) {
             val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
             val d = pendingUsbDriver
-            if (granted && d != null) connectUsb(d) else append("разрешение на USB не получено")
+            if (granted && d != null) connectUsb(d) else append(Str.s("разрешение на USB не получено"))
         }
     }
 
@@ -110,6 +110,7 @@ class MainActivity : Activity(), Link.Callback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Str.init(this)                      // язык интерфейса: ru / en
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(buildUi())
         bt = BtSpp(this)
@@ -146,7 +147,7 @@ class MainActivity : Activity(), Link.Callback {
         super.onDestroy()
         monitorOn = false
         ui.removeCallbacksAndMessages(null)
-        link?.disconnect("приложение закрыто")
+        link?.disconnect(Str.s("приложение закрыто"))
         try { unregisterReceiver(usbPermissionReceiver) } catch (_: Exception) {}
     }
 
@@ -163,7 +164,7 @@ class MainActivity : Activity(), Link.Callback {
         }
 
         fuelButton = Button(this).apply {
-            text = "Газ"
+            text = Str.s("Газ")
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
@@ -178,7 +179,7 @@ class MainActivity : Activity(), Link.Callback {
         root.addView(fuelButton)
 
         statusView = TextView(this).apply {
-            text = "не подключено"
+            text = Str.s("не подключено")
             setTextColor(Color.parseColor("#8A94A6"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(dp(2), dp(4), 0, 0)
@@ -208,17 +209,17 @@ class MainActivity : Activity(), Link.Callback {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, 0, 0, dp(4))
         }
-        debugButtons.addView(button("Скан") { startScan() })
-        debugButtons.addView(button("Копия") { copyLog() })
-        debugButtons.addView(button("Отпр.") { shareLog() })
-        debugButtons.addView(button("Новый") { clearLog() })
+        debugButtons.addView(button(Str.s("Скан")) { startScan() })
+        debugButtons.addView(button(Str.s("Копия")) { copyLog() })
+        debugButtons.addView(button(Str.s("Отпр.")) { shareLog() })
+        debugButtons.addView(button(Str.s("Новый")) { clearLog() })
         debugRow.addView(debugButtons)
         val probeRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(0), 0, dp(4))
         }
         probeField = EditText(this).apply {
-            hint = "кадр HEX, напр. 84 00 00 03 40 00"
+            hint = Str.s("кадр HEX, напр. 84 00 00 03 40 00")
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#5A6478"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
@@ -227,11 +228,11 @@ class MainActivity : Activity(), Link.Callback {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         probeRow.addView(probeField)
-        probeRow.addView(button("Послать") { sendProbe() })
+        probeRow.addView(button(Str.s("Послать")) { sendProbe() })
         debugRow.addView(probeRow)
 
         val logLabel = TextView(this).apply {
-            text = "ЖУРНАЛ ОБМЕНА"
+            text = Str.s("ЖУРНАЛ ОБМЕНА")
             setTextColor(Color.parseColor("#8A94A6"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             setTypeface(Typeface.DEFAULT_BOLD)
@@ -266,7 +267,7 @@ class MainActivity : Activity(), Link.Callback {
         }
 
         rpmText = TextView(this).apply {
-            text = "0 об/мин"
+            text = Str.s("0 об/мин")
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 30f)
             setTypeface(Typeface.DEFAULT_BOLD)
@@ -279,11 +280,11 @@ class MainActivity : Activity(), Link.Callback {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(4), dp(12), dp(10))
         }
-        barGas = BarView(this).also { it.set("Давление газа", "—", 0f) }
-        barMap = BarView(this).also { it.set("MAP (кПа)", "—", 0f) }
-        barTgas = BarView(this).also { it.set("Темп. газа (°C)", "—", 0f) }
-        barTred = BarView(this).also { it.set("Темп. редуктора (°C)", "—", 0f) }
-        barVolt = BarView(this).also { it.set("Напряжение (В)", "—", 0f) }
+        barGas = BarView(this).also { it.set(Str.s("Давление газа"), "—", 0f) }
+        barMap = BarView(this).also { it.set(Str.s("MAP (кПа)"), "—", 0f) }
+        barTgas = BarView(this).also { it.set(Str.s("Темп. газа (°C)"), "—", 0f) }
+        barTred = BarView(this).also { it.set(Str.s("Темп. редуктора (°C)"), "—", 0f) }
+        barVolt = BarView(this).also { it.set(Str.s("Напряжение (В)"), "—", 0f) }
         for (b in listOf(barGas, barMap, barTgas, barTred, barVolt)) {
             bars.addView(b, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(27)))
         }
@@ -303,19 +304,19 @@ class MainActivity : Activity(), Link.Callback {
             setTextColor(Color.parseColor("#DDE3EE"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             typeface = Typeface.MONOSPACE
-            text = "Ошибки ГБО: —"
+            text = Str.s("Ошибки ГБО: —")
         }
         infoCard.addView(errorsText)
         messagesText = TextView(this).apply {
             setTextColor(Color.parseColor("#9FB3C8"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             typeface = Typeface.MONOSPACE
-            text = "Сообщения ЭБУ: —"
+            text = Str.s("Сообщения ЭБУ: —")
             setPadding(0, dp(3), 0, 0)
         }
         infoCard.addView(messagesText)
         infoCard.addView(Button(this).apply {
-            text = "Обновить"
+            text = Str.s("Обновить")
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -345,7 +346,7 @@ class MainActivity : Activity(), Link.Callback {
             setPadding(0, dp(6), 0, 0)
         }
         connectButton = Button(this).apply {
-            text = "Подключить"
+            text = Str.s("Подключить")
             isAllCaps = false
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
@@ -414,23 +415,23 @@ class MainActivity : Activity(), Link.Callback {
 
     private fun chooseDevice() {
         if (BluetoothAdapter.getDefaultAdapter() == null) {
-            append("Bluetooth в телефоне не найден")
+            append(Str.s("Bluetooth в телефоне не найден"))
             return
         }
         if (!BluetoothAdapter.getDefaultAdapter().isEnabled) {
-            append("Включите Bluetooth и повторите")
+            append(Str.s("Включите Bluetooth и повторите"))
             return
         }
         val devices = bt?.bondedDevices() ?: emptyList()
         if (devices.isEmpty()) {
-            append("Нет спаренных устройств: спарьте адаптер STAG в настройках Bluetooth")
+            append(Str.s("Нет спаренных устройств: спарьте адаптер STAG в настройках Bluetooth"))
             return
         }
         val names = devices.map { d -> "${d.name ?: "?"}\n${d.address}" }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Выберите адаптер STAG")
+            .setTitle(Str.s("Выберите адаптер STAG"))
             .setItems(names) { _, i -> connect(devices[i]) }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(Str.s("Отмена"), null)
             .show()
     }
 
@@ -448,7 +449,7 @@ class MainActivity : Activity(), Link.Callback {
     private fun chooseUsbDevice() {
         val drivers = UsbLink.drivers(usbManager)
         if (drivers.isEmpty()) {
-            append("USB-устройство не найдено (нужен OTG-кабель + CH340/FTDI/CP210x)")
+            append(Str.s("USB-устройство не найдено (нужен OTG-кабель + CH340/FTDI/CP210x)"))
             return
         }
         val labels = drivers.map { d ->
@@ -456,9 +457,9 @@ class MainActivity : Activity(), Link.Callback {
             "$name  (${d.javaClass.simpleName})"
         }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("USB-устройство")
+            .setTitle(Str.s("USB-устройство"))
             .setItems(labels) { _, i -> requestUsbPermission(drivers[i]) }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(Str.s("Отмена"), null)
             .show()
     }
 
@@ -467,7 +468,7 @@ class MainActivity : Activity(), Link.Callback {
         stopAll()
         val pi = PendingIntent.getBroadcast(this, 0, Intent(USB_PERMISSION_ACTION), PendingIntent.FLAG_MUTABLE)
         usbManager.requestPermission(driver.device, pi)
-        append("запрос доступа к USB…")
+        append(Str.s("запрос доступа к USB…"))
     }
 
     private fun connectUsb(driver: UsbSerialDriver) {
@@ -496,12 +497,12 @@ class MainActivity : Activity(), Link.Callback {
     private fun readErrors() {
         val l = link
         if (l == null || !l.connected) {
-            append("Нет соединения")
+            append(Str.s("Нет соединения"))
             return
         }
         l.send(StagFrame.errors())
         l.send(StagFrame.diagnostics())
-        append("→ запрос ошибок и сообщений ЭБУ")
+        append(Str.s("→ запрос ошибок и сообщений ЭБУ"))
     }
 
     /** При запуске: спросить способ (один раз), затем подключаться автоматически. */
@@ -514,15 +515,15 @@ class MainActivity : Activity(), Link.Callback {
         }
         if (connectionMode() != "tcp" && missingPermissions().isNotEmpty()) return
         autoConnectDone = true
-        append("→ автоподключение")
+        append(Str.s("→ автоподключение"))
         onConnectClick()
     }
 
     private fun askConnectionMethod() {
         AlertDialog.Builder(this)
-            .setTitle("Как подключиться?")
+            .setTitle(Str.s("Как подключиться?"))
             .setItems(
-                arrayOf("Bluetooth (адаптер BLU2P5)", "USB (кабель OTG)", "TCP (эмулятор, тест)")
+                arrayOf(Str.s("Bluetooth (адаптер BLU2P5)"), Str.s("USB (кабель OTG)"), Str.s("TCP (эмулятор, тест)"))
             ) { _, i ->
                 when (i) {
                     0 -> {
@@ -531,7 +532,7 @@ class MainActivity : Activity(), Link.Callback {
                     }
                     1 -> {
                         prefs.edit().putString("mode", "usb").apply()
-                        append("выбран USB — ищем устройство…")
+                        append(Str.s("выбран USB — ищем устройство…"))
                         connectUsbByMode()
                     }
                     else -> {
@@ -541,14 +542,14 @@ class MainActivity : Activity(), Link.Callback {
                 }
             }
             .setCancelable(false)
-            .setNegativeButton("Позже") { _, _ -> append("способ подключения можно выбрать в ⚙") }
+            .setNegativeButton(Str.s("Позже")) { _, _ -> append(Str.s("способ подключения можно выбрать в ⚙")) }
             .show()
     }
 
     /** TCP-зеркало для эмулятора: принимаем кадры от сервера (Frida → TCP). */
     private fun connectTcp() {
         stopAll()
-        append("TCP-зеркало 127.0.0.1:20002 (только приём)")
+        append(Str.s("TCP-зеркало 127.0.0.1:20002 (только приём)"))
         val tcp = TcpLink(this, "127.0.0.1", 20002)
         link = tcp
         tcp.connect()
@@ -556,7 +557,7 @@ class MainActivity : Activity(), Link.Callback {
 
     private fun connectBtByMode() {
         if (BluetoothAdapter.getDefaultAdapter() == null || !BluetoothAdapter.getDefaultAdapter().isEnabled) {
-            append("Включите Bluetooth и повторите")
+            append(Str.s("Включите Bluetooth и повторите"))
             return
         }
         val devices = bt?.bondedDevices() ?: emptyList()
@@ -569,7 +570,7 @@ class MainActivity : Activity(), Link.Callback {
             }
         }
         if (devices.isEmpty()) {
-            append("Нет спаренных устройств — выберите в настройках (⚙)")
+            append(Str.s("Нет спаренных устройств — выберите в настройках (⚙)"))
             return
         }
         chooseDevice()
@@ -578,7 +579,7 @@ class MainActivity : Activity(), Link.Callback {
     private fun connectUsbByMode() {
         val drivers = UsbLink.drivers(usbManager)
         if (drivers.isEmpty()) {
-            append("USB-устройство не найдено (нужен OTG + CH340/FTDI/CP210x)")
+            append(Str.s("USB-устройство не найдено (нужен OTG + CH340/FTDI/CP210x)"))
             return
         }
         if (drivers.size == 1) requestUsbPermission(drivers[0]) else chooseUsbDevice()
@@ -599,8 +600,8 @@ class MainActivity : Activity(), Link.Callback {
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
         ))
         box.addView(TextView(this).apply {
-            text = "синий — бензин (P1–P4) · зелёный — газ (G1–G4)\n" +
-                "выше синей — смесь богатая, ниже — бедная"
+            text = Str.s("синий — бензин (P1–P4) · зелёный — газ (G1–G4)\n") +
+                Str.s("выше синей — смесь богатая, ниже — бедная")
             setTextColor(0xFF8FA0BC.toInt())
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f)
             setPadding(0, dp(6), 0, 0)
@@ -611,18 +612,18 @@ class MainActivity : Activity(), Link.Callback {
             setPadding(0, dp(8), 0, 0)
         }
         row.addView(Button(this).apply {
-            text = "Очистить"
+            text = Str.s("Очистить")
             isAllCaps = false
             setOnClickListener { map.clearAll() }
         }, LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(8) })
         row.addView(Button(this).apply {
-            text = "Закрыть"
+            text = Str.s("Закрыть")
             isAllCaps = false
             setOnClickListener { dlgRef?.dismiss() }
         }, LinearLayout.LayoutParams(0, dp(44), 1f))
         box.addView(row)
         val dlg = android.app.AlertDialog.Builder(this)
-            .setTitle("Карта топлива")
+            .setTitle(Str.s("Карта топлива"))
             .setView(box)
             .create()
         dlg.setOnDismissListener { fuelMap = null }
@@ -632,18 +633,18 @@ class MainActivity : Activity(), Link.Callback {
     private fun openSettings() {
         val modeText = when (connectionMode()) {
             "usb" -> "USB"
-            "tcp" -> "TCP (эмулятор)"
+            "tcp" -> Str.s("TCP (эмулятор)")
             else -> "Bluetooth"
         }
         val items = arrayOf(
-            "Способ подключения: $modeText",
-            "Ошибки и как их устранить",
-            "Карта топлива (MAP × время впрыска)",
-            "Журнал обмена (отладка)",
-            "О программе"
+            Str.s("Способ подключения: $modeText"),
+            Str.s("Ошибки и как их устранить"),
+            Str.s("Карта топлива (MAP × время впрыска)"),
+            Str.s("Журнал обмена (отладка)"),
+            Str.s("О программе")
         )
         AlertDialog.Builder(this)
-            .setTitle("Настройки")
+            .setTitle(Str.s("Настройки"))
             .setItems(items) { d, i ->
                 d.dismiss()
                 when (i) {
@@ -654,7 +655,7 @@ class MainActivity : Activity(), Link.Callback {
                     else -> showAbout()
                 }
             }
-            .setNegativeButton("Закрыть", null)
+            .setNegativeButton(Str.s("Закрыть"), null)
             .show()
     }
 
@@ -665,8 +666,8 @@ class MainActivity : Activity(), Link.Callback {
             else -> 0
         }
         AlertDialog.Builder(this)
-            .setTitle("Способ подключения")
-            .setSingleChoiceItems(arrayOf("Bluetooth", "USB", "TCP (эмулятор)"), cur) { d, i ->
+            .setTitle(Str.s("Способ подключения"))
+            .setSingleChoiceItems(arrayOf("Bluetooth", "USB", Str.s("TCP (эмулятор)")), cur) { d, i ->
                 d.dismiss()
                 when (i) {
                     0 -> {
@@ -675,7 +676,7 @@ class MainActivity : Activity(), Link.Callback {
                     }
                     1 -> {
                         prefs.edit().putString("mode", "usb").apply()
-                        append("выбран USB — подключаюсь…")
+                        append(Str.s("выбран USB — подключаюсь…"))
                         connectUsbByMode()
                     }
                     else -> {
@@ -684,31 +685,31 @@ class MainActivity : Activity(), Link.Callback {
                     }
                 }
             }
-            .setNegativeButton("Закрыть", null)
+            .setNegativeButton(Str.s("Закрыть"), null)
             .show()
     }
 
     private fun showErrorsHelp() {
-        val text = "Связь с адаптером потеряна\n" +
-            "Проверьте, что включено зажигание и адаптер BLU2P5 подключён к разъёму ГБО. Поднесите телефон ближе и нажмите «Подключить» ещё раз.\n\n" +
-            "Соединение сброшено\n" +
-            "Адаптер отключился (например, при выключении зажигания). Включите зажигание и подключитесь снова.\n\n" +
-            "Адаптер не отвечает\n" +
-            "Проверьте питание адаптера и что он сопряжён с телефоном (Настройки телефона → Bluetooth), затем переподключите.\n\n" +
-            "Нет разрешения на Bluetooth\n" +
-            "Разрешите доступ к «Устройствам поблизости» в настройках приложения.\n\n" +
-            "Bluetooth выключен\n" +
-            "Включите Bluetooth на телефоне.\n\n" +
-            "Адаптер не найден (USB)\n" +
-            "Проверьте OTG-кабель и подключение к разъёму диагностики ГБО. Попробуйте другой кабель/чип (CH340, FTDI, CP210x).\n\n" +
-            "Порт занят\n" +
-            "Закройте другие приложения, которые могут использовать Bluetooth/USB, и повторите.\n\n" +
-            "Нет данных (0 об/мин, «—»)\n" +
-            "ЭБУ должен быть под питанием (зажигание включено). Проверьте, что адаптер подключён к диагностическому разъёму контроллера."
+        val text = Str.s("Связь с адаптером потеряна\n") +
+            Str.s("Проверьте, что включено зажигание и адаптер BLU2P5 подключён к разъёму ГБО. Поднесите телефон ближе и нажмите «Подключить» ещё раз.\n\n") +
+            Str.s("Соединение сброшено\n") +
+            Str.s("Адаптер отключился (например, при выключении зажигания). Включите зажигание и подключитесь снова.\n\n") +
+            Str.s("Адаптер не отвечает\n") +
+            Str.s("Проверьте питание адаптера и что он сопряжён с телефоном (Настройки телефона → Bluetooth), затем переподключите.\n\n") +
+            Str.s("Нет разрешения на Bluetooth\n") +
+            Str.s("Разрешите доступ к «Устройствам поблизости» в настройках приложения.\n\n") +
+            Str.s("Bluetooth выключен\n") +
+            Str.s("Включите Bluetooth на телефоне.\n\n") +
+            Str.s("Адаптер не найден (USB)\n") +
+            Str.s("Проверьте OTG-кабель и подключение к разъёму диагностики ГБО. Попробуйте другой кабель/чип (CH340, FTDI, CP210x).\n\n") +
+            Str.s("Порт занят\n") +
+            Str.s("Закройте другие приложения, которые могут использовать Bluetooth/USB, и повторите.\n\n") +
+            Str.s("Нет данных (0 об/мин, «—»)\n") +
+            Str.s("ЭБУ должен быть под питанием (зажигание включено). Проверьте, что адаптер подключён к диагностическому разъёму контроллера.")
         AlertDialog.Builder(this)
-            .setTitle("Ошибки и как их устранить")
+            .setTitle(Str.s("Ошибки и как их устранить"))
             .setMessage(text)
-            .setPositiveButton("Понятно", null)
+            .setPositiveButton(Str.s("Понятно"), null)
             .show()
     }
 
@@ -734,23 +735,23 @@ class MainActivity : Activity(), Link.Callback {
         } catch (_: Exception) {
         }
         AlertDialog.Builder(this)
-            .setTitle("О программе")
+            .setTitle(Str.s("О программе"))
             .setMessage(
-                "STAG-200 Link  ·  версия $ver\n" +
-                    "Пакет: $packageName\n\n" +
-                    "Автор: ${BuildInfo.AUTHOR}\n" +
-                    "Контакт: ${BuildInfo.CONTACT}\n" +
-                    "Сборка: $buildId\n" +
+                Str.s("STAG-200 Link  ·  версия $ver\n") +
+                    Str.s("Пакет: $packageName\n\n") +
+                    Str.s("Автор: ${BuildInfo.AUTHOR}\n") +
+                    Str.s("Контакт: ${BuildInfo.CONTACT}\n") +
+                    Str.s("Сборка: $buildId\n") +
                     "${BuildInfo.NOTE}\n\n" +
-                    "Отпечаток подписи (SHA-256):\n$cert\n\n" +
-                    "Отпечаток привязан к ключу, которым подписана сборка."
+                    Str.s("Отпечаток подписи (SHA-256):\n$cert\n\n") +
+                    Str.s("Отпечаток привязан к ключу, которым подписана сборка.")
             )
-            .setPositiveButton("ОК", null)
+            .setPositiveButton(Str.s("ОК"), null)
             .show()
     }
 
     private fun updateConnectButton(connected: Boolean) {
-        connectButton.text = if (connected) "Подключено" else "Подключить"
+        connectButton.text = if (connected) Str.s("Подключено") else Str.s("Подключить")
         connectButton.background = roundButtonBg(
             Color.parseColor(if (connected) "#2E7D32" else "#C62828")
         )
@@ -759,31 +760,31 @@ class MainActivity : Activity(), Link.Callback {
     private fun toggleFuel() {
         val now = System.currentTimeMillis()
         if (now - lastFuelSwitchAt < 1500) {
-            append("переключение уже выполняется…")
+            append(Str.s("переключение уже выполняется…"))
             return
         }
         val l = link
         if (l == null || !l.connected) {
-            append("нет связи с ЭБУ")
+            append(Str.s("нет связи с ЭБУ"))
             return
         }
         val target = !fuelOnGas
         if (l.send(StagFrame.switchFuel())) {
             lastFuelSwitchAt = now
-            append("→ переключение на " + (if (target) "газ" else "бензин") + " (0x30)")
-            fuelButton.text = if (target) "Газ…" else "Бензин…"
+            append(Str.s("→ переключение на ") + (if (target) Str.s("газ") else Str.s("бензин")) + " (0x30)")
+            fuelButton.text = if (target) Str.s("Газ…") else Str.s("Бензин…")
             fuelButton.background = roundButtonBg(Color.parseColor("#455063"))
         } else {
-            append("не удалось отправить команду переключения")
+            append(Str.s("не удалось отправить команду переключения"))
         }
     }
 
     private fun updateFuelButton() {
         val pending = System.currentTimeMillis() - lastFuelSwitchAt < 1500
         fuelButton.text = when {
-            pending -> if (fuelOnGas) "Бензин…" else "Газ…"
-            fuelOnGas -> "Газ"
-            else -> "Бензин"
+            pending -> if (fuelOnGas) Str.s("Бензин…") else Str.s("Газ…")
+            fuelOnGas -> Str.s("Газ")
+            else -> Str.s("Бензин")
         }
         val color = when {
             pending -> "#455063"
@@ -803,13 +804,13 @@ class MainActivity : Activity(), Link.Callback {
     private fun startPolling() {
         val l = link
         if (l == null || !l.connected) {
-            append("Сначала подключитесь к адаптеру (BT/USB)")
+            append(Str.s("Сначала подключитесь к адаптеру (BT/USB)"))
             return
         }
         monitorOn = true
         ui.removeCallbacks(poll)
         pollCount = 0
-        append("→ опрос STAG-200: монитор 0x14, ошибки 0x40")
+        append(Str.s("→ опрос STAG-200: монитор 0x14, ошибки 0x40"))
         ui.post(poll)
     }
 
@@ -820,19 +821,19 @@ class MainActivity : Activity(), Link.Callback {
     private fun stopAll() {
         monitorOn = false
         ui.removeCallbacks(poll)
-        link?.disconnect("остановлено")
+        link?.disconnect(Str.s("остановлено"))
     }
 
     private fun copyLog() {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("stag-log", logBuilder.toString()))
-        append("лог скопирован в буфер")
+        append(Str.s("лог скопирован в буфер"))
     }
 
     /** Отправить журнал в Telegram/почту/мессенджер как текст. */
     private fun shareLog() {
         if (logBuilder.isEmpty()) {
-            append("журнал пуст")
+            append(Str.s("журнал пуст"))
             return
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -841,9 +842,9 @@ class MainActivity : Activity(), Link.Callback {
             putExtra(Intent.EXTRA_TEXT, logBuilder.toString())
         }
         try {
-            startActivity(Intent.createChooser(intent, "Отправить журнал"))
+            startActivity(Intent.createChooser(intent, Str.s("Отправить журнал")))
         } catch (e: Exception) {
-            append("не удалось поделиться: ${e.message}")
+            append(Str.s("не удалось поделиться: ${e.message}"))
         }
     }
 
@@ -854,17 +855,17 @@ class MainActivity : Activity(), Link.Callback {
     private fun startScan() {
         val l = link
         if (l == null || !l.connected) {
-            append("Нет соединения")
+            append(Str.s("Нет соединения"))
             return
         }
         monitorOn = false
         ui.removeCallbacks(poll)
-        append("→ скан команд 0x00…0x1F (по 150 мс)")
+        append(Str.s("→ скан команд 0x00…0x1F (по 150 мс)"))
         var cmd = 0x00
         val step = object : Runnable {
             override fun run() {
                 if (cmd > 0x1F || !l.connected) {
-                    append("скан завершён")
+                    append(Str.s("скан завершён"))
                     return
                 }
                 l.send(StagFrame.build(cmd, byteArrayOf(0x00)))
@@ -880,15 +881,15 @@ class MainActivity : Activity(), Link.Callback {
         val text = probeField.text.toString().trim()
         if (text.isEmpty()) return
         if (l == null || !l.connected) {
-            append("Нет соединения")
+            append(Str.s("Нет соединения"))
             return
         }
         val bytes = parseHex(text)
         if (bytes == null) {
-            append("Не понял HEX: $text")
+            append(Str.s("Не понял HEX: $text"))
             return
         }
-        append("→ ручной кадр (${bytes.size} б)")
+        append(Str.s("→ ручной кадр (${bytes.size} б)"))
         l.send(bytes)
     }
 
@@ -924,7 +925,7 @@ class MainActivity : Activity(), Link.Callback {
 
     override fun onFrame(frame: ByteArray) {
         ui.post {
-            append("FRM " + StagFrame.hex(frame, 40) + "  (${frame.size} б)")
+            append("FRM " + StagFrame.hex(frame, 40) + Str.s("  (${frame.size} б)"))
             if (frame.isNotEmpty()) parse(frame)
         }
     }
@@ -940,7 +941,7 @@ class MainActivity : Activity(), Link.Callback {
                 rpmHistory.addLast(live.rpm)
                 while (rpmHistory.size > 5) rpmHistory.removeFirst()
                 val rpmShown = rpmHistory.average().toInt()
-                rpmText.text = "$rpmShown об/мин"
+                rpmText.text = Str.s("$rpmShown об/мин")
                 if (fuelOnGas != live.onGas) lastFuelSwitchAt = 0L
                 fuelOnGas = live.onGas
                 updateFuelButton()
@@ -965,25 +966,25 @@ class MainActivity : Activity(), Link.Callback {
                 }
                 lastInj = injMs
                 injChart.setValues(live.injPetrol.map { it * 0.005f }, live.injGas.map { it * 0.005f })
-                barGas.set("Давление газа", fmt(live.gasPressure / 100.0) + " бар", (live.gasPressure / 300f).coerceIn(0f, 1f), 0xFF4DA3FF.toInt())
-                barMap.set("MAP", fmt(live.map / 100.0) + " бар", (live.map / 100f).coerceIn(0f, 1f), 0xFF2DD4BF.toInt())
-                barTred.set("Темп. редуктора", "${live.tRed} °C", (live.tRed / 120f).coerceIn(0f, 1f), 0xFFF5A623.toInt())
-                barTgas.set("Темп. газа", "${live.tGas} °C", (live.tGas / 120f).coerceIn(0f, 1f), 0xFFFFD400.toInt())
-                barVolt.set("Напряжение", fmt(live.volt / 1000.0) + " В", ((live.volt - 10000) / 5000f).coerceIn(0f, 1f), 0xFF33D17A.toInt())
+                barGas.set(Str.s("Давление газа"), fmt(live.gasPressure / 100.0) + Str.s(" бар"), (live.gasPressure / 300f).coerceIn(0f, 1f), 0xFF4DA3FF.toInt())
+                barMap.set("MAP", fmt(live.map / 100.0) + Str.s(" бар"), (live.map / 100f).coerceIn(0f, 1f), 0xFF2DD4BF.toInt())
+                barTred.set(Str.s("Темп. редуктора"), "${live.tRed} °C", (live.tRed / 120f).coerceIn(0f, 1f), 0xFFF5A623.toInt())
+                barTgas.set(Str.s("Темп. газа"), "${live.tGas} °C", (live.tGas / 120f).coerceIn(0f, 1f), 0xFFFFD400.toInt())
+                barVolt.set(Str.s("Напряжение"), fmt(live.volt / 1000.0) + Str.s(" В"), ((live.volt - 10000) / 5000f).coerceIn(0f, 1f), 0xFF33D17A.toInt())
             }
             cmd == 0x94 && frame.size >= 100 -> {
                 val txt = String(frame.copyOfRange(5, frame.size - 1), Charsets.US_ASCII)
                     .replace(Regex("[^\\x20-\\x7E\\n]"), ".")
                     .trim()
-                messagesText.text = "Сообщения ЭБУ:\n$txt"
+                messagesText.text = Str.s("Сообщения ЭБУ:\n$txt")
             }
             cmd == 0xC0 -> {
                 val data = frame.copyOfRange(5, frame.size - 1)
                 val cnt = if (data.isNotEmpty()) data[0].toInt() and 0xFF else 0
                 errorsText.text = if (cnt == 0) {
-                    "Ошибки ГБО: нет"
+                    Str.s("Ошибки ГБО: нет")
                 } else {
-                    "Ошибки ГБО: $cnt · " + StagFrame.hex(data)
+                    Str.s("Ошибки ГБО: $cnt · ") + StagFrame.hex(data)
                 }
             }
         }
@@ -1034,6 +1035,6 @@ class MainActivity : Activity(), Link.Callback {
         lines = 0
         logView.text = ""
         try { logFile().delete() } catch (_: Exception) {}
-        append("журнал очищен")
+        append(Str.s("журнал очищен"))
     }
 }
