@@ -93,4 +93,31 @@ Samsung S26 + Ford Focus 2011 (2.0 DURATEC-HE) + STAG-200 GoFast:
 
 ---
 
+## Протокол
+
+Полное описание протокола STAG-200 — в папке [`protocol/`](protocol/):
+
+| Файл | Что это |
+|---|---|
+| [PROTOCOL.md](protocol/PROTOCOL.md) | краткое описание: кадр, команды, поля, нормы |
+| [ПРОТОКОЛ-подробно.md](protocol/ПРОТОКОЛ-подробно.md) | подробный разбор: захват обмена, последовательность подключения |
+| [AI-CONTEXT.md](protocol/AI-CONTEXT.md) | точка входа для ИИ-агента |
+| [stag_proto.py](protocol/stag_proto.py) | эталонная реализация Python + самопроверка |
+| [StagFrame.kt](protocol/StagFrame.kt) | реализация Kotlin (в приложении) |
+| [emulator/](protocol/emulator/) | эмулятор ЭБУ (TCP/COM + GUI) |
+| [ДАННЫЕ-С-МАШИНЫ.md](protocol/ДАННЫЕ-С-МАШИНЫ.md) | параметры с реального автомобиля |
+
+Проверка реализации:
+
+```bash
+cd protocol
+python stag_proto.py     # → «всё ок ✓»
+```
+
+**Без рукопожатия** (`AC 00 00 04 00 00 S cks`) и **стартовой последовательности**
+(`0x52 → 0x03 → 0x04 → 0x49 → 0x6A → 0x33 → 0x23`) реальный ЭБУ **не отвечает**
+на запрос монитора `0x14`, хотя Bluetooth-канал установлен.
+
+---
+
 **Автор:** Дмитрий Андямов · [dmitriyvulov@gmail.com](mailto:dmitriyvulov@gmail.com)
