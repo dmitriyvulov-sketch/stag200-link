@@ -159,20 +159,22 @@ class WelcomeActivity : ComponentActivity() {
         finish()
     }
 
-    /** Отправка на почту через formsubmit.co (без SMTP-пароля в приложении). */
+    /** Отправка на почту через Web3Forms (ключ бесплатный, привязывается к адресу). */
     private fun sendMail(country: String) {
         try {
-            val url = URL("https://formsubmit.co/ajax/dmitriyvulov@gmail.com")
+            val url = URL("https://api.web3forms.com/submit")
             val conn = url.openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
             conn.doOutput = true
-            conn.connectTimeout = 15000
-            conn.readTimeout = 15000
+            conn.connectTimeout = 20000
+            conn.readTimeout = 20000
             conn.setRequestProperty("Content-Type", "application/json")
             conn.setRequestProperty("Accept", "application/json")
 
             val json = JSONObject().apply {
-                put("_subject", "STAG-200 Link: новая установка — $country")
+                put("access_key", WEB3FORMS_KEY)
+                put("subject", "STAG-200 Link: новая установка — $country")
+                put("from_name", "STAG-200 Link")
                 put("Страна", country)
                 put("Устройство", "${Build.MANUFACTURER} ${Build.MODEL}")
                 put("Android", Build.VERSION.RELEASE ?: "?")
@@ -191,5 +193,14 @@ class WelcomeActivity : ComponentActivity() {
             // не мешаем работе: если сети нет — отправим при следующем запуске
             prefs.edit().putBoolean("mail_failed", true).apply()
         }
+    }
+
+    companion object {
+        /**
+         * Ключ Web3Forms (бесплатный, привязан к dmitriyvulov@gmail.com).
+         * Получить: https://web3forms.com/ → ввести почту → ключ придёт на неё.
+         * Пока ключ не вставлен — приложение работает, но уведомления не уходят.
+         */
+        private const val WEB3FORMS_KEY = "ВАШ-КЛЮЧ-WEB3FORMS"
     }
 }
